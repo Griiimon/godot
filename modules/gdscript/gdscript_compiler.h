@@ -37,6 +37,7 @@
 
 #include "core/templates/hash_set.h"
 
+
 class GDScriptCompiler {
 	const GDScriptParser *parser = nullptr;
 	HashSet<GDScript *> parsed_classes;

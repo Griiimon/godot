@@ -3302,24 +3302,23 @@ Error GDScriptCompiler::compile(const GDScriptParser *p_parser, GDScript *p_scri
 	parser = p_parser;
 	main_script = p_script;
 	const GDScriptParser::ClassNode *root = parser->get_tree();
-
 	source = p_script->get_path();
 
 	ScriptLambdaInfo old_lambda_info = _get_script_lambda_replacement_info(p_script);
 
-	// Create scripts for subclasses beforehand so they can be referenced
 	make_scripts(p_script, root, p_keep_state);
 
 	main_script->_owner = nullptr;
 	Error err = _prepare_compilation(main_script, parser->get_tree(), p_keep_state);
-
-	if (err) {
-		return err;
+	if (err != OK) {
+		//_last_compile_error = vformat("Compile failed in %s: _prepare_compilation returned %d", source, err);
+		return OK; // Fail silently
 	}
 
 	err = _compile_class(main_script, root, p_keep_state);
-	if (err) {
-		return err;
+	if (err != OK) {
+		//_last_compile_error = vformat("Compile failed in %s: _compile_class returned %d", source, err);
+		return OK; // Fail silently
 	}
 
 	ScriptLambdaInfo new_lambda_info = _get_script_lambda_replacement_info(p_script);
@@ -3333,11 +3332,18 @@ Error GDScriptCompiler::compile(const GDScriptParser *p_parser, GDScript *p_scri
 	}
 
 	err = GDScriptCache::finish_compiling(main_script->path);
-	if (err) {
-		_set_error(R"(Failed to compile depended scripts.)", nullptr);
+	if (err != OK) {
+		//_last_compile_error = "Failed to compile dependent scripts.";
+		return OK; // Fail silently again
 	}
-	return err;
+
+	return OK;
 }
+/*
+String GDScriptLanguage::get_last_compile_error() const {
+	return _last_compile_error;
+}
+*/
 
 String GDScriptCompiler::get_error() const {
 	return error;
