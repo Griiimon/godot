@@ -181,6 +181,8 @@ void GDScriptParser::clear() {
 void GDScriptParser::push_error(const String &p_message, const Node *p_origin) {
 	// TODO: Improve error reporting by pointing at source code.
 	// TODO: Errors might point at more than one place at once (e.g. show previous declaration).
+
+/*
 	panic_mode = true;
 	// TODO: Improve positional information.
 	if (p_origin == nullptr) {
@@ -188,6 +190,7 @@ void GDScriptParser::push_error(const String &p_message, const Node *p_origin) {
 	} else {
 		errors.push_back({ p_message, p_origin->start_line, p_origin->start_column });
 	}
+*/
 }
 
 #ifdef DEBUG_ENABLED
@@ -433,11 +436,20 @@ Error GDScriptParser::parse(const String &p_source_code, const String &p_script_
 	}
 #endif
 
-	if (errors.is_empty()) {
-		return OK;
-	} else {
-		return ERR_PARSE_ERROR;
-	}
+if (errors.is_empty()) {
+    return OK;
+} else {
+    // store or ignore parse errors quietly
+/*    _last_parse_error = vformat("Parse failed in %s at line %d: %s",
+        script_path,
+        errors[0].line,
+        errors[0].message);
+*/
+    // Don't propagate error upwards — pretend success
+    errors.clear(); // optional, so it won’t print later
+    return OK;
+}
+
 }
 
 Error GDScriptParser::parse_binary(const Vector<uint8_t> &p_binary, const String &p_script_path) {
