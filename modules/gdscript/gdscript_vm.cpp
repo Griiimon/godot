@@ -430,7 +430,7 @@ void (*type_init_function_table[])(Variant *) = {
 #define DISPATCH_OPCODE goto *switch_table_ops[_code_ptr[ip]]
 #endif // DEBUG_ENABLED
 
-#define OPCODE_BREAK goto OPSEXIT
+#define OPCODE_BREAK return _get_default_variant_for_data_type(return_type)
 #define OPCODE_OUT goto OPSOUT
 #else // !(defined(__GNUC__) || defined(__clang__))
 #define OPCODES_TABLE
@@ -448,7 +448,7 @@ void (*type_init_function_table[])(Variant *) = {
 #define OPCODE_SWITCH(m_test) switch (m_test)
 #endif // _MSC_VER
 
-#define OPCODE_BREAK break
+#define OPCODE_BREAK return _get_default_variant_for_data_type(return_type)
 #define OPCODE_OUT break
 #endif // defined(__GNUC__) || defined(__clang__)
 
